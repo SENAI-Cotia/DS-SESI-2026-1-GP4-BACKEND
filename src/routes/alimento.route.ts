@@ -5,10 +5,11 @@ import prisma from "../lib/prisma";
 const app = Router();
 
 
+
 ////////////////////////// Criar Produtos Funcionário /////////////////////////////////
 
 app.post("/alimento", async (req, res) => {
-    const { nome, validade, ingredientes, unidades, preco } = req.body; //Pega dados da tabela
+    const { nome, validade, ingredientes, unidades, preco, categoria } = req.body; //Pega dados da tabela
     try {
         const alimento = await prisma.alimento.create({  // Criando alimento no banco de dados
             data: {
@@ -16,7 +17,8 @@ app.post("/alimento", async (req, res) => {
                 validade,
                 preco,
                 ingredientes,
-                unidades
+                unidades,
+                categoria 
             }
         })
         res.status(201).json(alimento) //Retorna o alimento criado
@@ -29,7 +31,7 @@ app.post("/alimento", async (req, res) => {
 
 app.put("/alimento/:id", async (req, res) => {
     const { id } = req.params; // Pega o id da URL (ex: alimentos/1)
-    const { nome, validade, ingredientes, unidades, preco } = req.body; //Pega os novos dados da tabela
+    const { nome, validade, ingredientes, unidades, preco, categoria } = req.body; //Pega os novos dados da tabela
 
     try {
         const alimento = await prisma.alimento.update({ //Vai atualizar o novo alimento no banco de dados
@@ -39,8 +41,9 @@ app.put("/alimento/:id", async (req, res) => {
                 validade,
                 preco,
                 ingredientes,
-                unidades
-            }
+                unidades,
+                categoria
+            } 
 
         })
         res.status(200).json(alimento) //Retorna o alimento
@@ -76,7 +79,6 @@ app.get("/alimento", async (req, res) => {
         res.status(500).json({ error: "Erro ao listar alimentos" }) // Caso de error, da erro
     }
 });
-
 
 
 

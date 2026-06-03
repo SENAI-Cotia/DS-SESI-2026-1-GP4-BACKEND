@@ -32,6 +32,7 @@ model Pedido {
   itens     ItemPedido[] // um pedido pode ter varios itens
   usuario   Usuario      @relation(fields: [usuarioId], references: [id]) // liga as tabelas
   pagamento Pagamento?
+  createdAt DateTime     @default(now())
 }
 
 model ItemPedido {
@@ -51,11 +52,12 @@ model Alimento {
   ingredientes String
   unidades     Int
   itens        ItemPedido[]
+  categoria    String
 }
 
 model Pagamento {
   id       Int    @id @default(autoincrement())
   valor    Float
-  pedidoId Int @unique
+  pedidoId Int    @unique
   pedidos  Pedido @relation(fields: [pedidoId], references: [id])
 }
