@@ -9,7 +9,9 @@ const app = Router();
 ////////////////////////// Criar Produtos Funcionário /////////////////////////////////
 
 app.post("/alimento", async (req, res) => {
-    const { nome, validade, ingredientes, unidades, preco, categoria } = req.body; //Pega dados da tabela
+    const { nome, validade, ingredientes, unidades, preco, categoria, fotoUrl } = req.body;
+
+
     try {
         const alimento = await prisma.alimento.create({  // Criando alimento no banco de dados
             data: {
@@ -18,7 +20,8 @@ app.post("/alimento", async (req, res) => {
                 preco,
                 ingredientes,
                 unidades,
-                categoria 
+                categoria,
+                fotoUrl
             }
         })
         res.status(201).json(alimento) //Retorna o alimento criado
@@ -43,7 +46,7 @@ app.put("/alimento/:id", async (req, res) => {
                 ingredientes,
                 unidades,
                 categoria
-            } 
+            }
 
         })
         res.status(200).json(alimento) //Retorna o alimento
@@ -77,6 +80,24 @@ app.get("/alimento", async (req, res) => {
         res.status(200).json(alimentos) // Retorna
     } catch (error) {
         res.status(500).json({ error: "Erro ao listar alimentos" }) // Caso de error, da erro
+    }
+});
+
+/////////////////////////////// Filtrar produtos por categoria /////////////////////////////////
+
+app.get("/alimento/categoria/:categoria", async (req, res) => {
+    const { categoria } = req.params; // Pega a categoria da URL
+
+    try {
+        const alimentos = await prisma.alimento.findMany({
+            where: {
+                categoria: categoria
+            }
+        });
+
+        res.status(200).json(alimentos); // Retorna os alimentos encontrados
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar alimentos por categoria" });
     }
 });
 
