@@ -53,6 +53,7 @@ model Alimento {
   unidades     Int
   itens        ItemPedido[]
   categoria    String
+  fotoUrl      String
 }
 
 model Pagamento {

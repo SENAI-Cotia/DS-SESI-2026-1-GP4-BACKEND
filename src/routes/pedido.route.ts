@@ -1,12 +1,21 @@
-import { Router } from "express"; // Importa o Router do express (para criar rotas separadas)
+import { Request, Router } from "express"; // Importa o Router do express (para criar rotas separadas)
 
 import prisma from "../lib/prisma"; //Importa conexão com o banco (prisma)
+import { authenticate } from "../middlewares/auth";
 const app = Router(); // Cria um mini servidor de rotas
 
 
-app.post("/pedido", async (req, res) => { //Rota para criar o pedido
-    const { usuarioId, itens } = req.body; // Pega os dados enviados do body
+app.post("/pedido", authenticate, async (req: Request, res) => { //Rota para criar o pedido
+    const {  itens } = req.body; // Pega os dados enviados do body
     try {
+
+ console.log( req)
+
+        let userId = req.user?.userId
+
+        if(!userId) {
+            res.status(401).json({"error": "usuario não logado"})
+        }
 
         // Calcular pedido automaticamente
         const alimentosIds = itens.map((item: any) => item.alimentoId); // pega todos os ids dos alimentos
@@ -36,7 +45,7 @@ app.post("/pedido", async (req, res) => { //Rota para criar o pedido
                     }
                 },
                 usuario: {
-                    connect: { id: usuarioId }
+                    connect: { id: userId }
                 },
                 itens: { // cria os itens do pedido
                     create: itens.map((item: { quantidade: number; alimentoId: number; }) => ({
@@ -108,7 +117,6 @@ app.get("/pedido/hoje", async (req, res) => {
         res.status(500).json({ error: "Erro ao listar pedidos do dia" });
     }
 });
-
 
 
 

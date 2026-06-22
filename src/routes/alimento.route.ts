@@ -9,8 +9,9 @@ const app = Router();
 ////////////////////////// Criar Produtos Funcionário /////////////////////////////////
 
 app.post("/alimento", async (req, res) => {
-    const { nome, validade, ingredientes, unidades, preco, categoria, fotoUrl } = req.body;
+    const { nome, validade, ingredientes, composicao, unidades, preco, categoria, fotoUrl } = req.body;
 
+    console.log(nome)
 
     try {
         const alimento = await prisma.alimento.create({  // Criando alimento no banco de dados
@@ -26,6 +27,7 @@ app.post("/alimento", async (req, res) => {
         })
         res.status(201).json(alimento) //Retorna o alimento criado
     } catch (error) {
+        console.log(error)
         res.status(500).json({ error: "Erro ao criar alimento" }) //Vai retornar erro caso dê erro
     }
 });
@@ -76,6 +78,19 @@ app.delete("/alimento/:id", async (req, res) => {
 app.get("/alimento", async (req, res) => {
     try {
         const alimentos = await prisma.alimento.findMany(); // Busca todos os alimentos no banco de dados
+
+        res.status(200).json(alimentos) // Retorna
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao listar alimentos" }) // Caso de error, da erro
+    }
+});
+
+
+app.get("/alimento/:id", async (req, res) => {
+     const { id } = req.params;
+
+    try {
+        const alimentos = await prisma.alimento.findUnique({where:{id: Number(id)}}); // Busca todos os alimentos no banco de dados
 
         res.status(200).json(alimentos) // Retorna
     } catch (error) {
